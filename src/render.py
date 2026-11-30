@@ -4,6 +4,36 @@ from drones import Drone
 from typing import Iterator, List
 
 
+def draw_rainbow(
+    surface: pg.Surface,
+    position: tuple[int, int],
+    radius: int,
+) -> None:
+    colors = (
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "purple",
+    )
+
+    for i, color in enumerate(colors):
+        pg.draw.arc(
+            surface,
+            color,
+            (
+                position[0] - radius + i * 2,
+                position[1] - radius + i * 2,
+                (radius - i * 2) * 2,
+                (radius - i * 2) * 2,
+            ),
+            0,
+            6.28,
+            3,
+        )
+
+
 def render(level: Map, drones: List[Drone],
            movements: Iterator[List[str]]) -> None:
     pg.init()
@@ -85,9 +115,12 @@ def render(level: Map, drones: List[Drone],
 
         for hub in level.hubs.values():
             position = convert(*hub.coord)
-            color = hub.color if hub.color != "none" else "lightgray"
+            if hub.color == "rainbow":
+                draw_rainbow(surface, position, hub_radius)
+            else:
+                color = hub.color if hub.color != "none" else "lightgray"
+                pg.draw.circle(surface, color, position, hub_radius)
 
-            pg.draw.circle(surface, color, position, hub_radius)
             pg.draw.circle(surface, "black", position, hub_radius, 2)
 
             label = font.render(hub.name, True, "black")
